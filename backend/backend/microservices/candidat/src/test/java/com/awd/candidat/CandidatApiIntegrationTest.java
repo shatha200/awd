@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -30,7 +31,7 @@ class CandidatApiIntegrationTest {
             """;
 
     private long post(String url, String body) throws Exception {
-        String json = mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body))
+        String json = mvc.perform(MockMvcRequestBuilders.post(url).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         JsonNode node = mapper.readTree(json);
@@ -54,7 +55,7 @@ class CandidatApiIntegrationTest {
 
     @Test
     void validationErrorsReturn400() throws Exception {
-        mvc.perform(post("/api/candidates").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(MockMvcRequestBuilders.post("/api/candidates").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"firstname\":\"\",\"lastname\":\"X\",\"email\":\"not-an-email\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.firstname").exists())
@@ -64,7 +65,7 @@ class CandidatApiIntegrationTest {
     @Test
     void duplicateEmailReturns409() throws Exception {
         post("/api/candidates", CANDIDATE_WITH_ADDRESS);
-        mvc.perform(post("/api/candidates").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(MockMvcRequestBuilders.post("/api/candidates").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"firstname\":\"A\",\"lastname\":\"B\",\"email\":\"BADIA@example.com\"}"))
                 .andExpect(status().isConflict());
     }
